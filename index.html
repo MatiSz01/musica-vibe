@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Vibe Coded Tools</title>
+  <!-- Favicon Dinámico ⚡ -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+  <style>
+    :root { --bg-color: #09090b; --card-bg: #121214; --text-color: #f8fafc; --text-muted: #a1a1aa; --accent-blue: #3b82f6; --accent-hover: #2563eb; --border-color: #27272a; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--bg-color); color: var(--text-color); padding: 40px 20px 20px 20px; display: flex; flex-direction: column; min-height: 100vh; position: relative; }
+    .container { max-width: 900px; margin: 0 auto; flex: 1; width: 100%; }
+    header { margin-bottom: 40px; text-align: center; }
+    header h1 { font-size: 2.5rem; font-weight: 900; margin-bottom: 10px; letter-spacing: -0.5px; }
+    header p { color: var(--text-muted); font-size: 1rem; }
+    .search-wrapper { position: relative; width: 100%; margin-bottom: 30px; }
+    .search-input { width: 100%; background-color: #121214; border: 1px solid var(--border-color); color: white; padding: 15px 20px 15px 45px; border-radius: 8px; font-size: 1rem; outline: none; transition: border-color 0.2s; }
+    .search-input:focus { border-color: var(--accent-blue); }
+    .search-icon { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 1.1rem; }
+    .list-container { display: flex; flex-direction: column; gap: 20px; }
+    .card { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 24px; display: flex; justify-content: space-between; align-items: flex-start; gap: 30px; }
+    .card-left { display: flex; gap: 16px; flex: 1; min-width: 0; }
+    .app-icon { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; background-color: #1e293b; flex-shrink: 0; }
+    .app-icon-fallback { width: 44px; height: 44px; border-radius: 8px; background-color: #1e293b; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+    .card-info { display: flex; flex-direction: column; justify-content: flex-start; gap: 10px; }
+    .card-header-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .card-title { font-size: 1.3rem; font-weight: 800; color: white; margin: 0; }
+    .card-version { background-color: #27272a; color: #a1a1aa; font-size: 0.75rem; padding: 3px 10px; border-radius: 12px; font-weight: 600; }
+    .card-desc { font-size: 0.95rem; color: var(--text-muted); line-height: 1.5; margin: 0; max-width: 600px; }
+    .card-actions { display: flex; flex-direction: column; gap: 8px; width: 140px; flex-shrink: 0; }
+    .btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; border-radius: 8px; font-weight: 700; cursor: pointer; text-decoration: none; font-size: 0.9rem; border: 1px solid transparent; transition: all 0.2s; }
+    .btn-win { background-color: var(--accent-blue); color: white; }
+    .btn-win:hover { background-color: var(--accent-hover); }
+    .btn-mac { background-color: #27272a; color: white; border-color: #3f3f46; }
+    .btn-mac:hover { background-color: #3f3f46; }
+    .btn-feedback { background-color: transparent; color: #d4d4d8; border-color: #3f3f46; margin-top: 4px; }
+    .btn-feedback:hover { background-color: #27272a; color: white; }
+
+    /* Controles de Música */
+    .music-container { position: absolute; top: 20px; right: 20px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; z-index: 1000; max-width: 350px;}
+    .music-controls { display: flex; gap: 8px; width: 100%; justify-content: flex-end;}
+    .music-btn { background: #121214; border: 1px solid var(--border-color); color: var(--text-muted); padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: bold; transition: all 0.2s; outline: none; }
+    .music-btn:hover { background: #27272a; color: white; }
+    .music-select { appearance: none; -webkit-appearance: none; padding-right: 25px; background-image: url('data:image/svg+xml;utf8,<svg fill="%23a1a1aa" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/><path d="M0 0h24v24H0z" fill="none"/></svg>'); background-repeat: no-repeat; background-position: right 4px center; max-width: 250px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+    
+    .music-credits { font-size: 0.65rem; color: #52525b; letter-spacing: 0.2px; text-align: right; line-height: 1.4; margin-top: 2px;}
+
+    footer { text-align: center; margin-top: 50px; padding: 20px 0 10px 0; color: #52525b; font-size: 0.85rem; font-weight: 500; letter-spacing: 0.5px; }
+    @media (max-width: 600px) { .card { flex-direction: column; } .card-actions { width: 100%; } .music-container { top: 10px; right: 10px; } .music-controls { flex-direction: column; gap: 5px; align-items: flex-end;} .music-btn { font-size: 0.75rem; padding: 6px 10px; } }
+  </style>
+</head>
+<body>
+
+  <!-- Panel de Música -->
+  <div class="music-container">
+    <div class="music-controls">
+      <select id="vibeSelector" class="music-btn music-select" onchange="changeVibe()">
+        <option value="track1">UnreaL ][ / PM by Purple Motion</option>
+        <option value="track2">chip groove by Dippy</option>
+        <option value="track3">space_debris</option>
+        <option value="track4">external</option>
+      </select>
+      <button id="musicToggle" class="music-btn" onclick="toggleMusic(event)">
+        Click to Play
+      </button>
+    </div>
+    <div class="music-credits">
+      Modules hosted via GitHub Pages.
+    </div>
+  </div>
+
+  <div class="container">
+    <header>
+      <h1>Vibe coded tools</h1>
+      <p>Download the latest versions of our internal tools.</p>
+    </header>
+    <div class="search-wrapper">
+      <span class="search-icon">🔍</span>
+      <input type="search" id="searchInput" placeholder="Search tools..." class="search-input">
+    </div>
+    <div id="toolsList" class="list-container">
+      <!-- Los ítems de tu catálogo se cargan aquí -->
+    </div>
+  </div>
+
+  <footer>By Matias Szteinberg</footer>
+
+  <!-- Carga de librerías para archivos Tracker -->
+  <script src="https://cdn.jsdelivr.net/gh/deskjet/chiptune2.js@master/libopenmpt.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/deskjet/chiptune2.js@master/chiptune2.js"></script>
+
+  <script>
+    // Configuración de rutas a tus archivos alojados en la misma carpeta de GitHub
+    const githubTracks = {
+        "track1": "./UnreaL%20%5D%5B%20PM_2nd_pm_By_Purple_Motion.s3m", 
+        "track2": "./chip_groove_By_Dippy.it", 
+        "track3": "./space_debris.mod", 
+        "track4": "./external.xm"  
+    };
+
+    let isMuted = localStorage.getItem('vibe_music_muted') === 'true';
+    let savedVibe = localStorage.getItem('vibe_music_track');
+    let currentVibe = savedVibe ? savedVibe : "track1";
+    let musicStarted = false;
+    let chiptunePlayer = null;
+
+    document.getElementById('musicToggle').innerText = isMuted ? 'Muted' : 'Click to Play';
+    document.getElementById('vibeSelector').value = currentVibe;
+
+    function toggleMusic(e) {
+        if(e) e.stopPropagation(); 
+        isMuted = !isMuted;
+        localStorage.setItem('vibe_music_muted', isMuted);
+        
+        if (isMuted) {
+            document.getElementById('musicToggle').innerText = 'Muted';
+            if (chiptunePlayer) chiptunePlayer.stop();
+            musicStarted = false;
+        } else {
+            startChiptune();
+        }
+    }
+
+    function changeVibe() {
+        currentVibe = document.getElementById('vibeSelector').value;
+        localStorage.setItem('vibe_music_track', currentVibe);
+        
+        if (musicStarted && !isMuted) {
+            if (chiptunePlayer) chiptunePlayer.stop();
+            startChiptune();
+        }
+    }
+
+    function startChiptune() {
+        if (isMuted) return;
+        musicStarted = true;
+        document.getElementById('musicToggle').innerText = 'Loading...';
+
+        try {
+            if (!chiptunePlayer) {
+                chiptunePlayer = new window.ChiptuneJsPlayer(new window.ChiptuneJsConfig(-1));
+            }
+
+            if (chiptunePlayer.context && chiptunePlayer.context.state !== 'running') {
+                chiptunePlayer.context.resume();
+            }
+
+            let trackUrl = githubTracks[currentVibe];
+
+            chiptunePlayer.load(trackUrl, function(buffer) {
+                if (isMuted) return;
+                chiptunePlayer.play(buffer);
+                document.getElementById('musicToggle').innerText = 'Playing';
+            });
+
+        } catch (e) {
+            console.error("Music Player Error:", e);
+            document.getElementById('musicToggle').innerText = 'Error';
+            musicStarted = false;
+        }
+    }
+  </script>
+</body>
+</html>
